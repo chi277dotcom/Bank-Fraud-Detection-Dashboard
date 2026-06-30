@@ -1,0 +1,36 @@
+Home_County,Home_State_Code,Transaction_County,Transaction_State_Code,Theft_Cases
+Cook,IL,DuPage,IL,136
+Cook,IL,San Francisco,CA,133
+Cook,IL,King,WA,122
+Cook,IL,Santa Clara,CA,119
+Cook,IL,Kane,IL,62
+DuPage,IL,Santa Clara,CA,57
+DuPage,IL,DuPage,IL,47
+Kane,IL,Santa Clara,CA,43
+DuPage,IL,San Francisco,CA,43
+DuPage,IL,King,WA,37
+Kane,IL,San Francisco,CA,29
+Kane,IL,DuPage,IL,27
+Cook,IL,Cook,IL,24
+Kane,IL,King,WA,24
+Will,IL,San Francisco,CA,18
+Will,IL,DuPage,IL,17
+Will,IL,Santa Clara,CA,16
+Kane,IL,Kane,IL,13
+DuPage,IL,Kane,IL,11
+Will,IL,King,WA,10
+Kendall,IL,DuPage,IL,8
+DuPage,IL,Cook,IL,8
+Kendall,IL,King,WA,8
+Kendall,IL,San Francisco,CA,7
+Kendall,IL,Santa Clara,CA,6
+Lake,IN,Santa Clara,CA,4
+Will,IL,Kane,IL,4
+Kendall,IL,Kane,IL,3
+Kendall,IL,Cook,IL,3
+Lake,IN,San Francisco,CA,2
+Kane,IL,Cook,IL,1
+Lake,IN,King,WA,1
+Lake,IN,DuPage,IL,1
+Lake,IN,Cook,IL,1
+Will,IL,Cook,IL,1

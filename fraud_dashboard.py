@@ -31,7 +31,7 @@ st.caption("Synthetic banking fraud detection dashboard using Python, Pandas, an
 st.sidebar.title("Navigation")
 page = st.sidebar.radio(
     "Choose a page",
-    ["Executive Overview", "Live Fraud Alerts", "Transaction Explorer", "Merchant Risk", "Customer Lookup"]
+    ["Executive Overview", "Live Fraud Alerts", "Transaction Explorer", "Merchant Risk", "Customer Lookup", "Fraud Route Leaderboard"]
 )
 
 st.sidebar.divider()
@@ -145,3 +145,48 @@ elif page == "Customer Lookup":
 
         st.write(f"Found {len(results)} matching records.")
         st.dataframe(results, use_container_width=True)
+
+elif page == "Fraud Route Leaderboard":
+    st.header("🏆 Fraud Route Leaderboard")
+    st.write("Ranks the most common home-to-transaction location pairs for theft/fraud cases.")
+
+    zip_leaderboard = pd.read_csv("theft_zip_route_leaderboard.csv")
+    county_leaderboard = pd.read_csv("theft_county_route_leaderboard.csv")
+
+    tab1, tab2 = st.tabs(["ZIP Route Leaderboard", "County Route Leaderboard"])
+
+    with tab1:
+        st.subheader("Top ZIP-to-ZIP Theft Routes")
+        st.dataframe(zip_leaderboard, use_container_width=True)
+
+        fig_zip = px.bar(
+            zip_leaderboard.head(15),
+            x="Theft_Cases",
+            y="Transaction_ZIP",
+            orientation="h",
+            title="Top Transaction ZIPs by Theft Cases"
+        )
+        st.plotly_chart(fig_zip, use_container_width=True)
+
+    with tab2:
+        st.subheader("Top County-to-County Theft Routes")
+        st.dataframe(county_leaderboard, use_container_width=True)
+
+        county_leaderboard["Route"] = (
+            county_leaderboard["Home_County"].astype(str)
+            + ", "
+            + county_leaderboard["Home_State_Code"].astype(str)
+            + " → "
+            + county_leaderboard["Transaction_County"].astype(str)
+            + ", "
+            + county_leaderboard["Transaction_State_Code"].astype(str)
+        )
+
+        fig_county = px.bar(
+            county_leaderboard.head(15),
+            x="Theft_Cases",
+            y="Route",
+            orientation="h",
+            title="Top County Routes by Theft Cases"
+        )
+        st.plotly_chart(fig_county, use_container_width=True)
