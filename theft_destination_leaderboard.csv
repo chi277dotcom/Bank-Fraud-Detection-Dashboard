@@ -1,0 +1,49 @@
+Home_County,Home_State_Code,Destination_County,Destination_State_Code,Destination_City_State,Theft_Cases,Total_Stolen_Amount,Average_Stolen_Amount
+Cook,IL,Travis,TX,"Austin, TX",401,607977.84,1516.15
+Cook,IL,New York,NY,"New York, NY",383,580367.45,1515.32
+Cook,IL,Dallas,TX,"Dallas, TX",369,543221.5,1472.14
+Cook,IL,King,WA,"Seattle, WA",356,527229.52,1480.98
+Cook,IL,San Francisco,CA,"San Francisco, CA",348,517887.89,1488.18
+DuPage,IL,Dallas,TX,"Dallas, TX",149,232544.3,1560.7
+DuPage,IL,Travis,TX,"Austin, TX",146,221292.25,1515.7
+DuPage,IL,King,WA,"Seattle, WA",141,208861.33,1481.29
+DuPage,IL,New York,NY,"New York, NY",135,200193.64,1482.92
+DuPage,IL,San Francisco,CA,"San Francisco, CA",134,201914.14,1506.82
+Cook,IL,Cook,IL,"Chicago, IL",126,235402.85,1868.28
+Cook,IL,Kane,IL,"Aurora, IL",98,186071.23,1898.69
+Cook,IL,DuPage,IL,"Naperville, IL",96,178218.2,1856.44
+Kane,IL,Dallas,TX,"Dallas, TX",90,138966.86,1544.08
+Kane,IL,King,WA,"Seattle, WA",82,127921.47,1560.02
+Kane,IL,San Francisco,CA,"San Francisco, CA",75,110375.29,1471.67
+Kane,IL,New York,NY,"New York, NY",72,110293.31,1531.85
+Will,IL,Dallas,TX,"Dallas, TX",69,106085.03,1537.46
+Will,IL,New York,NY,"New York, NY",69,106506.64,1543.57
+Will,IL,King,WA,"Seattle, WA",62,94865.56,1530.09
+Will,IL,Travis,TX,"Austin, TX",55,80315.13,1460.28
+Will,IL,San Francisco,CA,"San Francisco, CA",55,87380.75,1588.74
+Kane,IL,Travis,TX,"Austin, TX",52,76580.1,1472.69
+DuPage,IL,Kane,IL,"Aurora, IL",49,96297.43,1965.25
+DuPage,IL,DuPage,IL,"Naperville, IL",47,86400.61,1838.31
+DuPage,IL,Cook,IL,"Chicago, IL",32,59528.79,1860.27
+Kendall,IL,New York,NY,"New York, NY",32,49272.8,1539.78
+Kane,IL,DuPage,IL,"Naperville, IL",27,55212.36,2044.9
+Kendall,IL,King,WA,"Seattle, WA",24,32390.15,1349.59
+Kendall,IL,Dallas,TX,"Dallas, TX",22,33305.43,1513.88
+Kane,IL,Cook,IL,"Chicago, IL",22,42594.17,1936.1
+Kendall,IL,Travis,TX,"Austin, TX",21,34383.23,1637.3
+Kane,IL,Kane,IL,"Aurora, IL",16,28104.46,1756.53
+Will,IL,Cook,IL,"Chicago, IL",16,31053.87,1940.87
+Will,IL,DuPage,IL,"Naperville, IL",13,25020.52,1924.66
+Will,IL,Kane,IL,"Aurora, IL",13,22990.73,1768.52
+Kendall,IL,San Francisco,CA,"San Francisco, CA",11,16618.76,1510.8
+Kendall,IL,Kane,IL,"Aurora, IL",9,19221.89,2135.77
+Lake,IN,Travis,TX,"Austin, TX",8,10364.16,1295.52
+Kendall,IL,Cook,IL,"Chicago, IL",8,13612.08,1701.51
+Kendall,IL,DuPage,IL,"Naperville, IL",7,9852.63,1407.52
+Lake,IN,King,WA,"Seattle, WA",7,10249.41,1464.2
+Lake,IN,San Francisco,CA,"San Francisco, CA",4,3565.16,891.29
+Lake,IN,Dallas,TX,"Dallas, TX",3,5066.4,1688.8
+Lake,IN,New York,NY,"New York, NY",3,3793.94,1264.65
+Lake,IN,DuPage,IL,"Naperville, IL",3,6069.27,2023.09
+Lake,IN,Cook,IL,"Chicago, IL",2,2835.27,1417.64
+Lake,IN,Kane,IL,"Aurora, IL",1,1524.7,1524.7

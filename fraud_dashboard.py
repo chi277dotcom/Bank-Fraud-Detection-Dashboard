@@ -8,16 +8,16 @@ st.set_page_config(
     layout="wide"
 )
 
-df = pd.read_csv("enhanced_banking_transactions.csv")
+df = pd.read_csv("transactions_geo_enriched.csv")
+leaderboard = pd.read_csv("theft_destination_leaderboard.csv")
 
-df["Transaction_Timestamp"] = pd.to_datetime(df["Transaction_Timestamp"])
 df["Risk_Score"] = 0
 
-df.loc[df["Amount"] > 1000, "Risk_Score"] += 30
-df.loc[df["Distance_From_Home_Miles"] > 500, "Risk_Score"] += 40
-df.loc[df["Transaction_Status"] == "Declined", "Risk_Score"] += 15
-df.loc[df["Transaction_Type"] == "ATM", "Risk_Score"] += 10
-df.loc[df["Merchant_Category"] == "E-Commerce", "Risk_Score"] += 10
+df.loc[df["Transaction_Amount"] > 1000, "Risk_Score"] += 30
+df.loc[df["Distance_Home_To_Destination_Miles"] > 500, "Risk_Score"] += 40
+df.loc[df["Transaction_Type"] == "ATM Withdrawal", "Risk_Score"] += 10
+df.loc[df["Transaction_Type"] == "E-Commerce", "Risk_Score"] += 10
+df.loc[df["Recipient_Account_Previously_Added"] == "No", "Risk_Score"] += 15
 
 df["Risk_Level"] = pd.cut(
     df["Risk_Score"],
@@ -26,12 +26,19 @@ df["Risk_Level"] = pd.cut(
 )
 
 st.title("🏦 Bank Fraud Monitoring System")
-st.caption("Synthetic banking fraud detection dashboard using Python, Pandas, and Streamlit.")
+st.caption("Synthetic banking fraud detection dashboard using Python, Pandas, Streamlit, and U.S. Census polygon shapefiles.")
 
 st.sidebar.title("Navigation")
 page = st.sidebar.radio(
     "Choose a page",
-    ["Executive Overview", "Live Fraud Alerts", "Transaction Explorer", "Merchant Risk", "Customer Lookup", "Fraud Route Leaderboard"]
+    [
+        "Executive Overview",
+        "Live Fraud Alerts",
+        "Transaction Explorer",
+        "Destination Risk",
+        "Customer Lookup",
+        "Theft Destination Leaderboard"
+    ]
 )
 
 st.sidebar.divider()
@@ -71,10 +78,10 @@ if page == "Executive Overview":
         fig = px.histogram(filtered_df, x="Transaction_Type", color="Risk_Level")
         st.plotly_chart(fig, use_container_width=True)
 
-    st.subheader("Transaction Map")
+    st.subheader("Destination Map")
     map_df = filtered_df.rename(columns={
-        "Transaction_Latitude": "lat",
-        "Transaction_Longitude": "lon"
+        "Destination_Latitude": "lat",
+        "Destination_Longitude": "lon"
     })
     st.map(map_df[["lat", "lon"]])
 
@@ -84,17 +91,21 @@ elif page == "Live Fraud Alerts":
     alerts = filtered_df.sort_values("Risk_Score", ascending=False).head(25)
 
     for _, row in alerts.iterrows():
-        with st.expander(f"{row['Risk_Level']} Risk | {row['Transaction_ID']} | ${row['Amount']} at {row['Merchant_Name']}"):
+        with st.expander(
+            f"{row['Risk_Level']} Risk | {row['Transaction_ID']} | "
+            f"${row['Transaction_Amount']} to {row['Destination_City_State']}"
+        ):
             st.write(f"**Customer:** {row['Customer_Name']} ({row['Customer_ID']})")
             st.write(f"**Transaction Type:** {row['Transaction_Type']}")
-            st.write(f"**Merchant Category:** {row['Merchant_Category']}")
-            st.write(f"**Distance From Home:** {row['Distance_From_Home_Miles']} miles")
+            st.write(f"**Payment Rail:** {row['Payment_Rail']}")
+            st.write(f"**Destination:** {row['Destination_Address']}")
+            st.write(f"**Distance Home to Destination:** {row['Distance_Home_To_Destination_Miles']} miles")
+            st.write(f"**Recipient Previously Added:** {row['Recipient_Account_Previously_Added']}")
             st.write(f"**Risk Score:** {row['Risk_Score']}/100")
-            st.write(f"**Status:** {row['Transaction_Status']}")
+            st.write(f"**Fraud Label:** {row['Fraud_Label']}")
 
 elif page == "Transaction Explorer":
     st.header("🔎 Transaction Explorer")
-
     st.dataframe(filtered_df, use_container_width=True)
 
     csv = filtered_df.to_csv(index=False).encode("utf-8")
@@ -105,29 +116,31 @@ elif page == "Transaction Explorer":
         "text/csv"
     )
 
-elif page == "Merchant Risk":
-    st.header("🏪 Merchant Risk Analysis")
+elif page == "Destination Risk":
+    st.header("📍 Destination Risk Analysis")
 
-    merchant_summary = filtered_df.groupby("Merchant_Name").agg(
+    destination_summary = filtered_df.groupby("Destination_City_State").agg(
         Total_Transactions=("Transaction_ID", "count"),
-        Average_Amount=("Amount", "mean"),
+        Average_Amount=("Transaction_Amount", "mean"),
         Average_Risk_Score=("Risk_Score", "mean"),
-        High_Risk_Count=("Risk_Level", lambda x: (x == "High").sum())
+        High_Risk_Count=("Risk_Level", lambda x: (x == "High").sum()),
+        Fraud_Cases=("Fraud_Label", lambda x: (x == "Yes").sum())
     ).reset_index()
 
-    merchant_summary["Average_Amount"] = merchant_summary["Average_Amount"].round(2)
-    merchant_summary["Average_Risk_Score"] = merchant_summary["Average_Risk_Score"].round(2)
+    destination_summary["Average_Amount"] = destination_summary["Average_Amount"].round(2)
+    destination_summary["Average_Risk_Score"] = destination_summary["Average_Risk_Score"].round(2)
 
     st.dataframe(
-        merchant_summary.sort_values("Average_Risk_Score", ascending=False),
+        destination_summary.sort_values("Fraud_Cases", ascending=False),
         use_container_width=True
     )
 
     fig = px.bar(
-        merchant_summary.sort_values("Average_Risk_Score", ascending=False),
-        x="Merchant_Name",
-        y="Average_Risk_Score",
-        title="Average Risk Score by Merchant"
+        destination_summary.sort_values("Fraud_Cases", ascending=False).head(15),
+        x="Fraud_Cases",
+        y="Destination_City_State",
+        orientation="h",
+        title="Top Destinations by Fraud Cases"
     )
     st.plotly_chart(fig, use_container_width=True)
 
@@ -146,47 +159,26 @@ elif page == "Customer Lookup":
         st.write(f"Found {len(results)} matching records.")
         st.dataframe(results, use_container_width=True)
 
-elif page == "Fraud Route Leaderboard":
-    st.header("🏆 Fraud Route Leaderboard")
-    st.write("Ranks the most common home-to-transaction location pairs for theft/fraud cases.")
+elif page == "Theft Destination Leaderboard":
+    st.header("🏆 Theft Destination Leaderboard")
+    st.write("Ranks where suspicious or stolen funds appear to be ending up based on home-to-destination geography.")
 
-    zip_leaderboard = pd.read_csv("theft_zip_route_leaderboard.csv")
-    county_leaderboard = pd.read_csv("theft_county_route_leaderboard.csv")
+    st.dataframe(leaderboard, use_container_width=True)
 
-    tab1, tab2 = st.tabs(["ZIP Route Leaderboard", "County Route Leaderboard"])
+    leaderboard["Route"] = (
+        leaderboard["Home_County"].astype(str)
+        + ", "
+        + leaderboard["Home_State_Code"].astype(str)
+        + " → "
+        + leaderboard["Destination_City_State"].astype(str)
+    )
 
-    with tab1:
-        st.subheader("Top ZIP-to-ZIP Theft Routes")
-        st.dataframe(zip_leaderboard, use_container_width=True)
+    fig = px.bar(
+        leaderboard.head(15),
+        x="Theft_Cases",
+        y="Route",
+        orientation="h",
+        title="Top Home-to-Destination Theft Routes"
+    )
 
-        fig_zip = px.bar(
-            zip_leaderboard.head(15),
-            x="Theft_Cases",
-            y="Transaction_ZIP",
-            orientation="h",
-            title="Top Transaction ZIPs by Theft Cases"
-        )
-        st.plotly_chart(fig_zip, use_container_width=True)
-
-    with tab2:
-        st.subheader("Top County-to-County Theft Routes")
-        st.dataframe(county_leaderboard, use_container_width=True)
-
-        county_leaderboard["Route"] = (
-            county_leaderboard["Home_County"].astype(str)
-            + ", "
-            + county_leaderboard["Home_State_Code"].astype(str)
-            + " → "
-            + county_leaderboard["Transaction_County"].astype(str)
-            + ", "
-            + county_leaderboard["Transaction_State_Code"].astype(str)
-        )
-
-        fig_county = px.bar(
-            county_leaderboard.head(15),
-            x="Theft_Cases",
-            y="Route",
-            orientation="h",
-            title="Top County Routes by Theft Cases"
-        )
-        st.plotly_chart(fig_county, use_container_width=True)
+    st.plotly_chart(fig, use_container_width=True)

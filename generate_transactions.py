@@ -1,91 +1,99 @@
 import pandas as pd
 from faker import Faker
 import random
-from datetime import datetime, timedelta
 import math
 
 fake = Faker("en_US")
 
-merchant_data = [
-    ["Walmart", "Retail", "2552 W 75th St, Naperville, IL", 41.7489, -88.2043],
-    ["Target", "Retail", "1951 W Jefferson Ave, Naperville, IL", 41.7715, -88.1894],
-    ["Starbucks", "Food & Beverage", "22 E Chicago Ave, Naperville, IL", 41.7729, -88.1479],
-    ["McDonalds", "Food & Beverage", "1290 N Lake St, Aurora, IL", 41.7896, -88.3172],
-    ["Amazon", "E-Commerce", "410 Terry Ave N, Seattle, WA", 47.6223, -122.3365],
-    ["Best Buy", "Electronics", "4400 E New York St, Aurora, IL", 41.7583, -88.2098],
-    ["Costco", "Retail", "1320 S Route 59, Naperville, IL", 41.7465, -88.2038],
-    ["Shell", "Gas Station", "1515 Butterfield Rd, Aurora, IL", 41.7985, -88.2634],
-    ["Chase ATM", "ATM", "1250 N Eola Rd, Aurora, IL", 41.7877, -88.2426],
-    ["Uber", "Transportation", "1455 Market St, San Francisco, CA", 37.7752, -122.4175],
-    ["Apple Store", "Electronics", "401 N Michigan Ave, Chicago, IL", 41.8896, -87.6249],
-    ["Netflix", "Subscription", "100 Winchester Cir, Los Gatos, CA", 37.2595, -121.9626],
+destination_locations = [
+    ["Austin, TX", "100 Congress Ave, Austin, TX", 30.2672, -97.7431],
+    ["Dallas, TX", "901 Main St, Dallas, TX", 32.7767, -96.7970],
+    ["Chicago, IL", "233 S Wacker Dr, Chicago, IL", 41.8789, -87.6359],
+    ["Aurora, IL", "44 E Downer Pl, Aurora, IL", 41.7606, -88.3201],
+    ["Naperville, IL", "400 S Eagle St, Naperville, IL", 41.7508, -88.1535],
+    ["Seattle, WA", "410 Terry Ave N, Seattle, WA", 47.6223, -122.3365],
+    ["San Francisco, CA", "1455 Market St, San Francisco, CA", 37.7752, -122.4175],
+    ["New York, NY", "11 Wall St, New York, NY", 40.7074, -74.0113],
 ]
 
-def random_chicago_area_home():
+transaction_types = [
+    "ATM Withdrawal",
+    "E-Commerce",
+    "Venmo Peer-to-Peer",
+    "Zelle Transfer",
+    "Credit Card Purchase",
+    "Utility Payment"
+]
+
+def random_chicago_area_location():
     return round(random.uniform(41.6000, 42.1000), 6), round(random.uniform(-88.4000, -87.5000), 6)
 
-def calculate_distance_miles(lat1, lon1, lat2, lon2):
+def distance_miles(lat1, lon1, lat2, lon2):
     r = 3958.8
     lat1, lon1, lat2, lon2 = map(math.radians, [lat1, lon1, lat2, lon2])
     dlat = lat2 - lat1
     dlon = lon2 - lon1
-
     a = math.sin(dlat / 2)**2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2)**2
     c = 2 * math.asin(math.sqrt(a))
-
     return round(r * c, 2)
 
 records = []
 
 for i in range(10000):
-    merchant = random.choice(merchant_data)
+    home_lat, home_lon = random_chicago_area_location()
+    work_lat, work_lon = random_chicago_area_location()
 
-    merchant_name = merchant[0]
-    merchant_category = merchant[1]
-    merchant_address = merchant[2]
-    merchant_lat = merchant[3]
-    merchant_lon = merchant[4]
+    destination = random.choice(destination_locations)
+    destination_city_state, destination_address, dest_lat, dest_lon = destination
 
-    home_lat, home_lon = random_chicago_area_home()
+    transaction_type = random.choice(transaction_types)
+    amount = round(random.uniform(5, 2500), 2)
 
-    transaction_type = random.choice(["POS", "ATM", "E-Commerce", "Mobile Transfer"])
-    amount = round(random.uniform(2.50, 1500.00), 2)
+    dist_home_to_dest = distance_miles(home_lat, home_lon, dest_lat, dest_lon)
 
-    distance = calculate_distance_miles(home_lat, home_lon, merchant_lat, merchant_lon)
+    recipient_added = random.choice(["Yes", "No"]) if transaction_type in ["Venmo Peer-to-Peer", "Zelle Transfer"] else "N/A"
 
     fraud_label = "No"
-    if distance > 500 and amount > 300:
+    if dist_home_to_dest > 500 and amount > 500:
+        fraud_label = random.choice(["Yes", "Yes", "No"])
+    elif transaction_type in ["Zelle Transfer", "Venmo Peer-to-Peer"] and recipient_added == "No" and amount > 750:
+        fraud_label = random.choice(["Yes", "Yes", "No"])
+    elif amount > 1800:
         fraud_label = random.choice(["Yes", "No", "No"])
-    elif amount > 1200:
-        fraud_label = random.choice(["Yes", "No", "No", "No"])
 
     records.append({
         "Transaction_ID": f"TXN{i+1:06}",
         "Customer_ID": f"CUST{random.randint(10000, 99999)}",
         "Customer_Name": fake.name(),
         "Masked_Account_Number": f"XXXX-XXXX-XXXX-{random.randint(1000, 9999)}",
+
+        "Transaction_Type": transaction_type,
+        "Transaction_Amount": amount,
+        "Payment_Rail": random.choice(["Card Network", "ACH", "Zelle", "Venmo", "ATM Network"]),
+        "Recipient_Account_Previously_Added": recipient_added,
+
         "Home_Address": fake.address().replace("\n", ", "),
         "Home_Latitude": home_lat,
         "Home_Longitude": home_lon,
-        "Transaction_Timestamp": fake.date_time_between(start_date="-1y", end_date="now"),
-        "Transaction_Type": transaction_type,
-        "Payment_Method": random.choice(["Debit Card", "Credit Card", "ACH", "Mobile Wallet"]),
-        "Card_Type": random.choice(["Visa", "Mastercard", "American Express", "Discover"]),
-        "Device_Type": random.choice(["Mobile App", "Web Browser", "Physical Card", "ATM Terminal"]),
-        "Merchant_Name": merchant_name,
-        "Merchant_Category": merchant_category,
-        "Transaction_Location_Address": merchant_address,
-        "Transaction_Latitude": merchant_lat,
-        "Transaction_Longitude": merchant_lon,
-        "Distance_From_Home_Miles": distance,
-        "Amount": amount,
-        "Transaction_Status": random.choice(["Approved", "Approved", "Approved", "Declined", "Pending"]),
+
+        "Work_Address": fake.address().replace("\n", ", "),
+        "Work_Latitude": work_lat,
+        "Work_Longitude": work_lon,
+
+        "Destination_Address": destination_address,
+        "Destination_City_State": destination_city_state,
+        "Destination_Latitude": dest_lat,
+        "Destination_Longitude": dest_lon,
+
+        "Distance_Home_To_Destination_Miles": dist_home_to_dest,
         "Fraud_Label": fraud_label
     })
 
 df = pd.DataFrame(records)
 
-df.to_excel("enhanced_banking_transactions.xlsx", index=False)
-df.to_csv("enhanced_banking_transactions.csv", index=False)
+df.to_csv("transactions_with_home_work_destination.csv", index=False)
+df.to_excel("transactions_with_home_work_destination.xlsx", index=False)
 
-print("Done! Created enhanced_banking_transactions.xlsx and enhanced_banking_transactions.csv with 10,000 rows.")
+print("Done.")
+print("Created transactions_with_home_work_destination.csv")
+print("Created transactions_with_home_work_destination.xlsx")
